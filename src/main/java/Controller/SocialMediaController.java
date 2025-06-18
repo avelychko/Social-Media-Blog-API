@@ -1,5 +1,12 @@
 package Controller;
 
+import Model.Account;
+import Service.AccountService;
+import Model.Message;
+import Service.MessageService;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 import io.javalin.Javalin;
 import io.javalin.http.Context;
 
@@ -9,6 +16,14 @@ import io.javalin.http.Context;
  * refer to prior mini-project labs and lecture materials for guidance on how a controller may be built.
  */
 public class SocialMediaController {
+    //constructor
+    public MessageService messageService;
+    public AccountService accountService;
+
+    public SocialMediaController(){
+        messageService = new MessageService();
+        accountService = new AccountService();
+    }
     /**
      * In order for the test cases to work, you will need to write the endpoints in the startAPI() method, as the test
      * suite must receive a Javalin object from this method.
@@ -18,6 +33,18 @@ public class SocialMediaController {
         Javalin app = Javalin.create();
         app.get("example-endpoint", this::exampleHandler);
 
+        //account endpoints
+        app.post("/register", this::registerAccountHandler);
+        app.post("/login", this::loginToAccountHandler);
+
+        //message endpoints
+        app.post("/messages", this::postMessageHandler);
+        app.get("/messages", this::getAllMessagesHandler);
+        app.get("/messages/{message_id}", this::getMessageByIdHandler);
+        app.delete("/messages/{message_id}", this::deleteMessageByIdHandler);
+        app.patch("/messages/{message_id}", this::updateMessageTextHandler);
+        app.get("/accounts/{account_id}/messages", this::getAllMessagesByAccountIdHandler);
+        
         return app;
     }
 
@@ -29,5 +56,59 @@ public class SocialMediaController {
         context.json("sample text");
     }
 
+    private void registerAccountHandler(Context ctx) throws JsonProcessingException {
+        ObjectMapper mapper = new ObjectMapper();
+        Account account = mapper.readValue(ctx.body(), Account.class);
+        Account registeredAccount= accountService.register(account);
+        if (registeredAccount == null) ctx.status(400);
+        else ctx.json(mapper.writeValueAsString(registeredAccount));
+    }
 
+    private void loginToAccountHandler(Context ctx) throws JsonProcessingException {
+        ObjectMapper mapper = new ObjectMapper();
+        Account loginRequest = mapper.readValue(ctx.body(), Account.class);
+        Account result = accountService.login(loginRequest.getUsername(), loginRequest.getPassword());
+        if (result == null) ctx.status(401);
+        else ctx.json(result);
+    }
+
+    private void postMessageHandler(Context ctx) throws JsonProcessingException {
+        ObjectMapper mapper = new ObjectMapper();
+        Message message = mapper.readValue(ctx.body(), Message.class);
+        Message postedMessage = messageService.createMessage(message);
+        if (postedMessage == null) ctx.status(400);
+        else ctx.json(postedMessage);
+    }
+
+    private void getAllMessagesHandler(Context ctx) {
+        ctx.json(messageService.getAllMessages());
+    }
+
+    private void getMessageByIdHandler(Context ctx) {
+        int messageId = Integer.parseInt(ctx.pathParam("message_id"));
+        Message message = messageService.getMessageById(messageId);
+        if (message == null) ctx.status(200); 
+        else ctx.json(message);
+    }
+
+    private void deleteMessageByIdHandler(Context ctx) {
+        int messageId = Integer.parseInt(ctx.pathParam("message_id"));
+        Message deletedMessage = messageService.deleteMessageById(messageId);
+        if (deletedMessage == null) ctx.status(200); 
+        else ctx.json(deletedMessage);
+    }
+
+    private void updateMessageTextHandler(Context ctx) throws JsonProcessingException {
+        ObjectMapper mapper = new ObjectMapper();
+        int messageId = Integer.parseInt(ctx.pathParam("message_id"));
+        Message message = mapper.readValue(ctx.body(), Message.class);
+        Message updatedMessage = messageService.updateMessage(messageId, message.getMessage_text());
+        if (updatedMessage == null) ctx.status(400);
+        else ctx.json(updatedMessage);
+    }
+
+    private void getAllMessagesByAccountIdHandler(Context ctx) {
+        int accountId = Integer.parseInt(ctx.pathParam("account_id"));
+        ctx.json(messageService.getMessagesByAccountId(accountId));
+    }
 }

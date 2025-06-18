@@ -7,12 +7,24 @@ import java.util.List;
 
 
 public class AccountService {
-    
-    public Account registerAccount(Account account) {
-        return null;
+    //constructors
+    public AccountDAO accountDAO;
+
+    public AccountService(){
+        accountDAO = new AccountDAO();
     }
 
-    public Account login(Account account) {
-        return null;
+    public AccountService(AccountDAO accountDAO){
+        this.accountDAO = accountDAO;
+    }
+    
+    //methods
+    public Account register(Account account) {
+        if (accountDAO.getAccountByUsername(account.getUsername()) != null) return null;
+        return accountDAO.insertAccount(account);
+    }
+
+    public Account login(String username, String password) {
+        return accountDAO.getAccountByUsernameAndPassword(username, password);
     }
 }
