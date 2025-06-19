@@ -24,6 +24,7 @@ public class MessageService {
     //methods
     public Message createMessage(Message message) {
         if (messageDAO.getMessageById(message.getMessage_id()) != null) return null;
+        else if (message.message_text.isBlank()) return null;
         return messageDAO.insertMessage(message);
     }
 
@@ -42,13 +43,13 @@ public class MessageService {
     }
 
     public Message updateMessage(int messageId, String newText) {
-        if (messageDAO.getMessageById(messageId) != null) return messageDAO.updateMessageText(messageId, newText);
-        return null;
+        if (messageDAO.getMessageById(messageId) == null) return null;
+        else if (newText.isBlank()) return null;
+        return messageDAO.updateMessageText(messageId, newText);
     }
 
     public List<Message> getMessagesByAccountId(int accountId) {
-        if (accountDAO.getAccountById(accountId) != null) return messageDAO.getMessagesByAccountId(accountId);
-        return null;
+        return messageDAO.getMessagesByAccountId(accountId);
     }
 }
 

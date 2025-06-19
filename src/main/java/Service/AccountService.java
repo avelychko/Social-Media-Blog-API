@@ -3,9 +3,6 @@ package Service;
 import DAO.AccountDAO;
 import Model.Account;
 
-import java.util.List;
-
-
 public class AccountService {
     //constructors
     public AccountDAO accountDAO;
@@ -21,6 +18,8 @@ public class AccountService {
     //methods
     public Account register(Account account) {
         if (accountDAO.getAccountByUsername(account.getUsername()) != null) return null;
+        else if (account.getUsername().isBlank()) return null;
+        else if (account.getPassword().length() < 4) return null;
         return accountDAO.insertAccount(account);
     }
 

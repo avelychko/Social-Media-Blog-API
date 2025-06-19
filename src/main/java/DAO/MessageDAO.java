@@ -15,14 +15,18 @@ public class MessageDAO {
     public Message insertMessage(Message message) {
         Connection connection = ConnectionUtil.getConnection();
         try {
-            String sql = "INSERT INTO Message (osted_by, message_text, time_posted_epoch) VALUES (?, ?, ?);" ;
-            PreparedStatement preparedStatement = connection.prepareStatement(sql);
+            String sql = "INSERT INTO Message (posted_by, message_text, time_posted_epoch) VALUES (?, ?, ?);" ;
+            PreparedStatement preparedStatement = connection.prepareStatement(sql, PreparedStatement.RETURN_GENERATED_KEYS);
 
             preparedStatement.setInt(1,message.getPosted_by());
             preparedStatement.setString(2,message.getMessage_text());
             preparedStatement.setLong(3,message.getTime_posted_epoch());
 
             preparedStatement.executeUpdate();
+
+            
+            ResultSet rs = preparedStatement.getGeneratedKeys();
+            if (rs.next()) message.setMessage_id(rs.getInt(1));
             return message;
         }catch(SQLException e){
             System.out.println(e.getMessage());
@@ -78,12 +82,14 @@ public class MessageDAO {
     public Message deleteMessageById(int messageId) {
         Connection connection = ConnectionUtil.getConnection();
         try {
+            Message message = getMessageById(messageId);
             String sql = "DELETE FROM Message WHERE message_id = ?;";
             PreparedStatement preparedStatement = connection.prepareStatement(sql);
 
             preparedStatement.setInt(1,messageId);
             
             preparedStatement.executeUpdate();
+            return message;
         }catch(SQLException e){
             System.out.println(e.getMessage());
         }
@@ -100,6 +106,7 @@ public class MessageDAO {
             preparedStatement.setInt(2,messageId);
 
             preparedStatement.executeUpdate();
+            return getMessageById(messageId);
         }catch(SQLException e){
             System.out.println(e.getMessage());
         }

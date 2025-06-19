@@ -4,6 +4,9 @@ import Model.Account;
 import Service.AccountService;
 import Model.Message;
 import Service.MessageService;
+
+import java.util.List;
+
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -59,7 +62,7 @@ public class SocialMediaController {
     private void registerAccountHandler(Context ctx) throws JsonProcessingException {
         ObjectMapper mapper = new ObjectMapper();
         Account account = mapper.readValue(ctx.body(), Account.class);
-        Account registeredAccount= accountService.register(account);
+        Account registeredAccount = accountService.register(account);
         if (registeredAccount == null) ctx.status(400);
         else ctx.json(mapper.writeValueAsString(registeredAccount));
     }
@@ -109,6 +112,7 @@ public class SocialMediaController {
 
     private void getAllMessagesByAccountIdHandler(Context ctx) {
         int accountId = Integer.parseInt(ctx.pathParam("account_id"));
-        ctx.json(messageService.getMessagesByAccountId(accountId));
+        List<Message> messages = messageService.getMessagesByAccountId(accountId);
+        ctx.json(messages);
     }
 }
